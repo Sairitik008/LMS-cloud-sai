@@ -1,7 +1,12 @@
 const asyncHandler = require('express-async-handler');
+const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const Result = require('../models/Result');
 const generateToken = require('../utils/generateToken');
+
+// Constant dummy hash to normalize bcrypt computation latency during authentication
+// Prevents side-channel timing attacks from enumerating whether an account exists
+const DUMMY_HASH = '$2a$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012345';
 
 // @desc    Register a new user
 // @route   POST /api/auth/register
@@ -59,7 +64,15 @@ const loginUser = asyncHandler(async (req, res) => {
 
   const user = await User.findOne({ email });
 
-  if (user && (await user.matchPassword(password))) {
+  let isMatch = false;
+  if (user) {
+    isMatch = await user.matchPassword(password);
+  } else {
+    // Constant-time dummy comparison so response latency is identical whether or not email exists (Anti-Account Enumeration)
+    await bcrypt.compare(password, DUMMY_HASH).catch(() => {});
+  }
+
+  if (user && isMatch) {
     // Extend guest account expiry on active login so active learners are never prematurely evicted
     if (user.role === 'student' && !user.isPermanent) {
       const GUEST_TTL_DAYS = parseInt(process.env.GUEST_USER_TTL_DAYS, 10) || 30;

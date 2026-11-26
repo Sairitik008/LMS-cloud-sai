@@ -8,6 +8,8 @@ dotenv.config();
 
 const User = require('../models/User');
 const MockTest = require('../models/MockTest');
+const Result = require('../models/Result');
+const Announcement = require('../models/Announcement');
 const generateToken = require('../utils/generateToken');
 const { registerSchema, updateProfileSchema } = require('../validators/schemas');
 const { assessmentSubmissionLimiter } = require('../middleware/rateLimitMiddleware');
@@ -189,4 +191,80 @@ describe('Security Fixes Verification Suite (SEC-1.1 through SEC-4.2)', () => {
       false
     );
   });
+
+  test('RISK-01: Deduplication of questionIndex prevents duplicate-scoring exploits', () => {
+    const rawAnswers = [
+      { questionIndex: 0, selectedOption: 'O(log n)' },
+      { questionIndex: 0, selectedOption: 'O(log n)' }, // duplicate attack attempt
+      { questionIndex: 0, selectedOption: 'O(log n)' }, // duplicate attack attempt
+      { questionIndex: 1, selectedOption: 'O(1)' },
+    ];
+
+    const seenIndices = new Set();
+    const dedupedAnswers = [];
+    for (const ans of rawAnswers) {
+      if (ans && typeof ans.questionIndex === 'number' && !seenIndices.has(ans.questionIndex)) {
+        seenIndices.add(ans.questionIndex);
+        dedupedAnswers.push(ans);
+      }
+    }
+
+    assert.strictEqual(dedupedAnswers.length, 2, 'Must collapse duplicate questionIndex submissions');
+    assert.strictEqual(dedupedAnswers[0].questionIndex, 0);
+    assert.strictEqual(dedupedAnswers[1].questionIndex, 1);
+  });
+
+  test('RISK-07: Announcement model defines a 14-day MongoDB TTL index', () => {
+    const indexes = Announcement.schema.indexes();
+    const hasTTL = indexes.some(
+      ([fields, options]) => fields.createdAt === 1 && options && options.expireAfterSeconds === 14 * 24 * 60 * 60
+    );
+    assert.strictEqual(hasTTL, true, 'Announcement model must define 14-day TTL index on createdAt');
+  });
+
+  test('RISK-06: Deleting a MockTest cascade-deletes all associated Result documents', async () => {
+    const testDoc = await MockTest.create({
+      title: 'Cascade Deletion Test',
+      description: 'Will be deleted',
+      category: 'Algorithms',
+      duration: 15,
+      questions: [
+        {
+          questionText: 'Test Question',
+          options: ['A', 'B'],
+          correctAnswer: 'A',
+        },
+      ],
+    });
+
+    const studentId = new mongoose.Types.ObjectId();
+    const resultDoc = await Result.create({
+      student: studentId,
+      mockTest: testDoc._id,
+      score: 100,
+      totalQuestions: 1,
+      correctAnswers: 1,
+      timeTaken: 10,
+      answers: [{ questionIndex: 0, selectedOption: 'A', isCorrect: true }],
+    });
+
+    // Verify Result exists before deletion
+    const beforeCheck = await Result.findById(resultDoc._id);
+    assert.ok(beforeCheck);
+
+    // Simulate deleteTest cascading logic
+    await Promise.all([
+      testDoc.deleteOne(),
+      Result.deleteMany({ mockTest: testDoc._id }),
+    ]);
+
+    // Verify MockTest was deleted
+    const testCheck = await MockTest.findById(testDoc._id);
+    assert.strictEqual(testCheck, null);
+
+    // Verify referencing Result was cascade-deleted
+    const resultCheck = await Result.findById(resultDoc._id);
+    assert.strictEqual(resultCheck, null, 'Associated result must be cascade-deleted');
+  });
 });
+

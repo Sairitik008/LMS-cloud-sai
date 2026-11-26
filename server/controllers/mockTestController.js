@@ -1,6 +1,7 @@
 const asyncHandler = require('express-async-handler');
 const jwt = require('jsonwebtoken');
 const MockTest = require('../models/MockTest');
+const Result = require('../models/Result');
 const User = require('../models/User');
 const escapeRegex = require('../utils/escapeRegex');
 
@@ -116,7 +117,11 @@ const deleteTest = asyncHandler(async (req, res) => {
   const test = await MockTest.findById(req.params.id);
 
   if (test) {
-    await test.deleteOne();
+    // Cascading Deletion: Purge all historical student results referencing this mock test to prevent orphaned records
+    await Promise.all([
+      test.deleteOne(),
+      Result.deleteMany({ mockTest: test._id }),
+    ]);
     res.json({ message: 'Mock test removed' });
   } else {
     res.status(404);

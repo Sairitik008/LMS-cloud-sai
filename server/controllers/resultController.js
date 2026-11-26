@@ -21,9 +21,20 @@ const submitResult = asyncHandler(async (req, res) => {
   }
 
   const safeAnswers = Array.isArray(answers) ? answers : [];
+
+  // RISK-01 Fix: Deduplicate submitted answers by questionIndex so each question is scored at most once
+  const seenIndices = new Set();
+  const dedupedAnswers = [];
+  for (const ans of safeAnswers) {
+    if (ans && typeof ans.questionIndex === 'number' && !seenIndices.has(ans.questionIndex)) {
+      seenIndices.add(ans.questionIndex);
+      dedupedAnswers.push(ans);
+    }
+  }
+
   let correctAnswers = 0;
 
-  const processedAnswers = safeAnswers.map((ans) => {
+  const processedAnswers = dedupedAnswers.map((ans) => {
     const question = test.questions[ans.questionIndex];
     if (!question) {
       return {
@@ -56,7 +67,8 @@ const submitResult = asyncHandler(async (req, res) => {
   });
 
   const totalQuestions = test.questions.length;
-  const score = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
+  // Score clamped strictly between 0 and 100 to prevent score inflation
+  const score = totalQuestions > 0 ? Math.min(100, Math.max(0, Math.round((correctAnswers / totalQuestions) * 100))) : 0;
 
   const result = new Result({
     student: req.user._id,

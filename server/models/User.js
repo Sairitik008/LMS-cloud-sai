@@ -80,7 +80,7 @@ userSchema.pre('save', async function () {
 
   // Record password change timestamp if user is updating an existing password (not initial registration)
   if (!this.isNew) {
-    this.passwordChangedAt = new Date(Date.now() - 1000); // 1s offset ensures tokens issued before this are invalidated
+    this.passwordChangedAt = new Date();
   }
 
   const salt = await bcrypt.genSalt(10);

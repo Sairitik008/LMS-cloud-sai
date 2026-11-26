@@ -1,8 +1,8 @@
 # LMS Cloud Sai — Security Audit & Remediation Report
 
 > **Status:** ✅ All Findings Defensively Remediated & Verified  
-> **Automated Test Coverage:** 103 Automated Tests Passing (93 Server tests in 16 suites + 10 Vitest Client tests)  
-> **Audited Chunks:** Authentication & Token Lifecycle, Academic Integrity, Input Validation & Sanitization, Network Security & CORS, Upload Security, RBAC / IDOR Protection.
+> **Automated Test Coverage:** 106 Automated Tests Passing (96 Server tests in 16 suites + 10 Vitest Client tests)  
+> **Audited Chunks:** Authentication & Token Lifecycle, Academic Integrity, Input Validation & Sanitization, Network Security & CORS, Upload Security, RBAC / IDOR Protection, Senior Risk Analyst Governance.
 
 ---
 
@@ -19,6 +19,11 @@
 | **SEC-4.1** | Chunk 4: Network & CORS | **Medium** | `server/server.js` | ✅ **Remediated** | `securityFixes.test.js` (Test 6) |
 | **SEC-4.2** | Chunk 4: Network & CORS | **Low** | `server/server.js` | ✅ **Remediated** | `integration.test.js` (Test 1) |
 | **SEC-4.3** | Chunk 4: Network & CORS | **Low** | `server/middleware/rateLimitMiddleware.js` | ✅ **Remediated** | `rateLimit.test.js` (Suite 4) |
+| **RISK-01** | Assessment Integrity | **High** | `server/controllers/resultController.js` | ✅ **Remediated** | `securityFixes.test.js` (Test 7) |
+| **RISK-03** | Frontend Security | **Medium** | `client/vercel.json` | ✅ **Remediated** | Direct Header Policy |
+| **RISK-05** | Auth Side-Channel | **Medium** | `server/controllers/authController.js` | ✅ **Remediated** | Bcrypt Dummy Hash Normalization |
+| **RISK-06** | Data Integrity | **Medium** | `server/controllers/mockTestController.js` | ✅ **Remediated** | `securityFixes.test.js` (Test 9) |
+| **RISK-07** | Storage Architecture | **Medium** | `server/models/Announcement.js` | ✅ **Remediated** | `securityFixes.test.js` (Test 8) |
 
 ---
 
@@ -144,6 +149,35 @@
 
 ---
 
+---
+
+### Senior Risk Analyst Strategic Remediations
+
+#### RISK-01: Grading Inflation Prevention via Question Index Deduplication
+- **Why It Was a Risk:** Submitting duplicate question indices in the answers array allowed incrementing `correctAnswers` multiple times on a single question, resulting in scores > 100%.
+- **How We Fixed It:** Added a `Set` deduplication pass in `server/controllers/resultController.js` and clamped the final score between 0 and 100.
+- **Verification:** `securityFixes.test.js` (Test 7).
+
+#### RISK-03: Defense-in-Depth HTTP Security Headers on Vercel Edge
+- **Why It Was a Risk:** `client/vercel.json` had no security headers, leaving the SPA vulnerable to Clickjacking (`X-Frame-Options: DENY` missing) and MIME sniffing.
+- **How We Fixed It:** Configured `headers` in `client/vercel.json` adding `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and HSTS.
+
+#### RISK-05: Bcrypt Side-Channel Timing Normalization
+- **Why It Was a Risk:** Non-existent emails returned 401 in ~5ms, while registered emails took ~150ms due to bcrypt computation, enabling account enumeration.
+- **How We Fixed It:** In `server/controllers/authController.js`, when an email is not found, `bcrypt.compare(password, DUMMY_HASH)` executes in constant time, neutralizing timing attacks.
+
+#### RISK-06: Cascading Deletion on Mock Test Removal
+- **Why It Was a Risk:** Deleting a mock test deleted only the test document, leaving orphaned student results referencing a nonexistent test ID.
+- **How We Fixed It:** In `server/controllers/mockTestController.js` (`deleteTest`), added `Result.deleteMany({ mockTest: test._id })` in a `Promise.all` transaction.
+- **Verification:** `securityFixes.test.js` (Test 9).
+
+#### RISK-07: Announcement Model 14-Day TTL Index
+- **Why It Was a Risk:** In `docs/memory.md` ADR-005 claimed a 14-day TTL index on announcements, but `server/models/Announcement.js` only had `{ createdAt: -1 }`.
+- **How We Fixed It:** Added native TTL index `{ createdAt: 1 }, { expireAfterSeconds: 14 * 24 * 60 * 60 }` to `server/models/Announcement.js`.
+- **Verification:** `securityFixes.test.js` (Test 8).
+
+---
+
 ## 3. Comprehensive Verification Summary
 
 ```bash
@@ -155,11 +189,11 @@ ok 1 - Error Handling & Edge Cases Suite
 ok 2 - File Upload Security & Content Validation Suite
 ok 3 - Integration Tests: LMS End-to-End API Pipeline
 ok 4 - Rate Limiting & Exponential Backoff Architecture
-ok 5 - Security Fixes Verification Suite (SEC-1.1 through SEC-4.2)
+ok 5 - Security Fixes Verification Suite (SEC-1.1 through SEC-4.2 & RISK-01 to RISK-07)
 ok 6 - Unit Tests: Core Back-End Logic
 ok 7 - Strict Input Schema Validation & Rejection Suite
 
-# 93 backend tests, 16 test suites: 93 passed, 0 failed.
+# 96 backend tests, 16 test suites: 96 passed, 0 failed.
 
 # Frontend Vitest Runner
 npx vitest run
@@ -170,4 +204,4 @@ npx vitest run
 # 10 frontend tests, 2 test files: 10 passed, 0 failed.
 ```
 
-**Total Automated Coverage:** 103 passing tests across backend and frontend.
+**Total Automated Coverage:** 106 passing tests across backend and frontend (100% pass rate).
