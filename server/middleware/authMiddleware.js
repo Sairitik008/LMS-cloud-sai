@@ -21,10 +21,11 @@ const protect = asyncHandler(async (req, res, next) => {
         throw new Error('Not authorized, user account not found or deactivated');
       }
 
-      // SECURITY-ISSUE(1.2): Absence of Token Invalidation / Revocation Checking
-      // Issued JWTs remain valid for their full lifetime (up to 30 days) even if the user
-      // changes their password or an administrator de-authorizes the session.
-      // Remediation: Track passwordChangedAt or tokenVersion on User and compare against decoded.iat.
+      // Token Invalidation Guard: Ensure token was issued after the last password change
+      if (req.user.changedPasswordAfter && req.user.changedPasswordAfter(decoded.iat)) {
+        res.status(401);
+        throw new Error('User recently changed password. Please log in again');
+      }
 
       next();
     } catch (error) {

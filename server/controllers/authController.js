@@ -155,10 +155,19 @@ const updateUserProfile = asyncHandler(async (req, res) => {
       user.email = req.body.email;
     }
 
-    // SECURITY-ISSUE(1.1): Missing Current Password Verification
-    // An active JWT session or cross-site hijacked token can overwrite the user's password
-    // without supplying the existing/current password. Requires currentPassword check.
+    // Current Password Re-Authentication Guard (SEC-1.1 Fix)
     if (req.body.password) {
+      if (!req.body.currentPassword) {
+        res.status(400);
+        throw new Error('Current password is required to set a new password');
+      }
+
+      const isMatch = await user.matchPassword(req.body.currentPassword);
+      if (!isMatch) {
+        res.status(400);
+        throw new Error('Current password does not match');
+      }
+
       user.password = req.body.password;
     }
 

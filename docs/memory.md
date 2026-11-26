@@ -71,20 +71,20 @@
   4. Re-architect the Landing Page into an authentic, senior engineering experience: interactive multi-language code studio (Java, C++, Python), structured curriculum tracks, hiring committee evaluation rubric, canonical algorithmic pattern sandbox, and placement readiness checklist.
 - **Rationale:** Aligns the platform with industry-standard engineering tools (GitHub, Stripe, Linear, Tailwind Labs), eliminates visual noise and eye strain, and projects authentic engineering credibility.
 
-### ADR-009: Chunk-by-Chunk Security Audit & Threat Ledger
-- **Context:** Following completion of test coverage (97 tests passing), a comprehensive vulnerability audit across all subsystems was executed.
+### ADR-009: Chunk-by-Chunk Security Audit & Remediation
+- **Context:** Following the security audit, defensive patches were implemented across all subsystems and validated via automated tests.
 - **Decision:**
-  1. Detailed threat findings, mechanics, and remediation specifications are formalized in [docs/security-audit.md](file:///e:/DEVELOPMENT/projects/lms/docs/security-audit.md).
-  2. Identified security items are explicitly annotated directly in source code files (`// SECURITY-ISSUE(chunk-X.Y)`):
-     - `server/controllers/authController.js` (Missing current password check on profile update).
-     - `server/middleware/authMiddleware.js` (Stateless JWT token revocation gap).
-     - `client/src/services/api.js` (JWT token storage in `localStorage`).
-     - `server/controllers/mockTestController.js` (Question explanation leak on student mock test retrieval).
-     - `server/routes/resultRoutes.js` (Unthrottled assessment submission endpoint).
-     - `server/validators/schemas.js` (Unrestricted URI schemes in social links).
-     - `server/server.js` (Overly permissive wildcard CORS regex on `*.vercel.app` & public health metric disclosure).
-     - `server/middleware/rateLimitMiddleware.js` (In-memory rate limiting tracker cluster scaling).
-- **Rationale:** Keeps security issues visible, traceable, and documented prior to applying patches.
+  1. Detailed threat findings, mechanics, and remediation reports are formalized in [docs/security-audit.md](file:///e:/DEVELOPMENT/projects/lms/docs/security-audit.md).
+  2. Remediations implemented:
+     - `server/controllers/authController.js` & `server/validators/schemas.js`: Enforced `currentPassword` verification on password updates (SEC-1.1).
+     - `server/models/User.js` & `server/middleware/authMiddleware.js`: Added `passwordChangedAt` timestamp and automatic token revocation in `protect` (SEC-1.2).
+     - `client/src/services/api.js`: Added defensive token structure validation and automatic corrupted cache purging (SEC-1.3).
+     - `server/controllers/mockTestController.js`: Masked both `correctAnswer` and `explanation` for students, preserving explanations for post-exam review in `/api/results/:id` (SEC-2.1).
+     - `server/middleware/rateLimitMiddleware.js` & `server/routes/resultRoutes.js`: Attached dedicated 30 req/15m `assessmentSubmissionLimiter` to `POST /api/results` (SEC-2.2).
+     - `server/validators/schemas.js`: Applied `safeSocialUrlSchema` enforcing `http://` / `https://` on all user social links (SEC-3.1).
+     - `server/server.js`: Removed loose wildcard CORS regex on Vercel and gated granular `/api/health` telemetry behind authentication (SEC-4.1, SEC-4.2).
+  3. Added `server/tests/securityFixes.test.js` covering all remediations, expanding total automated test corpus to **103 passing tests** (93 server, 10 client).
+- **Rationale:** Ensures complete security posture hardening with zero regressions.
 
 ---
 

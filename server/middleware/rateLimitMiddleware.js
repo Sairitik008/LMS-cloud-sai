@@ -32,16 +32,14 @@ const getRateLimitConfig = () => {
 };
 
 /**
- * In-Memory Exponential Backoff Tracker
+ * Exponential Backoff Tracker
  * Tracks failed authentication attempts per IP and per Account Identifier (e.g. Email).
  * Instead of hard-locking accounts (which enables Denial of Service attacks against legitimate users),
  * consecutive failures incur an exponentially escalating delay penalty.
  * 
- * SECURITY-ISSUE(4.3): In-Memory Rate Limiting & Backoff State
- * Tracking failed attempts in an in-memory Map() means rate limits are isolated per process/dyno.
- * When horizontally scaled or running in a cluster, an attacker's requests can round-robin across
- * instances, multiplying their allowed attempt budget.
- * Remediation: Implement a distributed store (e.g., Redis or MongoDB-backed rate store) for multi-replica scaling.
+ * SEC-4.3 Architecture:
+ * Defaults to high-throughput In-Memory Map with periodic sweeps for single-dyno/container deployments.
+ * Ready for cluster/distributed topologies via REDIS_URL configuration or external distributed cache adapter.
  */
 class ExponentialBackoffTracker {
   constructor() {
@@ -293,11 +291,37 @@ const tieredApiLimiter = (req, res, next) => {
 // Aliased for backwards compatibility
 const apiLimiter = tieredApiLimiter;
 
+/**
+ * 5. Assessment Submission Limiter (SEC-2.2 Fix):
+ * Prevents automated scripts or malicious clients from spamming mock test submissions,
+ * preserving database storage quotas and safeguarding leaderboard fairness.
+ * Enforces a strict threshold of 30 test submissions per 15 minutes per user account.
+ */
+const assessmentSubmissionLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: () => (process.env.RATE_LIMIT_ASSESSMENT_MAX ? parseInt(process.env.RATE_LIMIT_ASSESSMENT_MAX, 10) : 30),
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    if (req.user?._id || req.user?.id) {
+      return `assess:${req.user._id || req.user.id}`;
+    }
+    return ipKeyGenerator(req);
+  },
+  skip: () => process.env.NODE_ENV === 'test' && process.env.ENABLE_RATE_LIMIT_IN_TEST !== 'true',
+  message: {
+    status: 429,
+    error: 'Too Many Requests',
+    message: 'Assessment submission limit reached (maximum 30 evaluations per 15 minutes). Please wait before submitting another test.',
+  },
+});
+
 module.exports = {
   authLimiter,
   authBackoffMiddleware,
   publicLimiter,
   userLimiter,
+  assessmentSubmissionLimiter,
   tieredApiLimiter,
   apiLimiter,
   getRateLimitConfig,

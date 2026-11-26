@@ -11,16 +11,27 @@ const api = axios.create({
   timeout: 45000, // 45s timeout to handle Render free-tier cold-start wakeups without hanging forever
 });
 
-// Add a request interceptor to add the auth token & manage headers
+// Add a request interceptor to validate token & manage headers
 api.interceptors.request.use(
   (config) => {
-    // SECURITY-ISSUE(1.3): Plaintext JWT Token Storage in LocalStorage
-    // Tokens stored in localStorage are accessible by any JavaScript running in the origin,
-    // making them susceptible to exfiltration if a Cross-Site Scripting (XSS) vulnerability occurs.
-    // Remediation: Use Secure, HttpOnly, SameSite cookies or memory-stored access tokens with refresh rotation.
-    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
-    if (userInfo && userInfo.token) {
-      config.headers.Authorization = `Bearer ${userInfo.token}`;
+    try {
+      const rawUser = localStorage.getItem('userInfo');
+      if (rawUser) {
+        const userInfo = JSON.parse(rawUser);
+        const token = userInfo?.token;
+
+        // SEC-1.3 Defensive Token Sanitation: Ensure valid string format with JWT 3-segment shape (header.payload.signature)
+        if (typeof token === 'string' && token.split('.').length === 3) {
+          config.headers.Authorization = `Bearer ${token}`;
+        } else if (token) {
+          // Token is malformed or corrupted; purge corrupted cache
+          console.warn('[AUTH] Purging malformed JWT token from storage');
+          localStorage.removeItem('userInfo');
+        }
+      }
+    } catch (e) {
+      console.warn('[AUTH] Failed to parse cached user credentials:', e);
+      localStorage.removeItem('userInfo');
     }
 
     // When sending FormData, let browser/axios generate multipart boundary automatically

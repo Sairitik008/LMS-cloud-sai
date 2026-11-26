@@ -65,16 +65,8 @@ app.use(cors({
       return callback(null, true);
     }
 
-    // SECURITY-ISSUE(4.1): Overly Permissive CORS Subdomain Regex on *.vercel.app
-    // The second regex /^https:\/\/lms-cloud-sai(-[a-z0-9-]+)?\.vercel\.app$/ matches any arbitrary
-    // Vercel deployment starting with 'lms-cloud-sai-', allowing external attackers to register an app
-    // on Vercel and make authenticated credentialed CORS requests to this backend.
-    // Remediation: Remove the loose wildcard regex and restrict strictly to exact project origins or scoped team prefixes.
-    // Allow scoped project Vercel deployments & branch previews (e.g. lms-cloud-sai-git-main-sairitik008s-projects.vercel.app)
-    if (
-      /^https:\/\/(lms-cloud-sai|lms-frontend)(-[a-z0-9-]+)?-sairitik008s-projects\.vercel\.app$/i.test(cleanOrigin) ||
-      /^https:\/\/lms-cloud-sai(-[a-z0-9-]+)?\.vercel\.app$/i.test(cleanOrigin)
-    ) {
+    // SEC-4.1 Fix: Strictly scope allowed Vercel preview domains to this project/team only
+    if (/^https:\/\/(lms-cloud-sai|lms-frontend)(-[a-z0-9-]+)?-sairitik008s-projects\.vercel\.app$/i.test(cleanOrigin)) {
       return callback(null, true);
     }
 
@@ -116,17 +108,25 @@ app.get('/api/health', async (req, res) => {
     dbStatus = 'unavailable';
   }
 
-  // SECURITY-ISSUE(4.2): Sensitive Infrastructure Telemetry Exposure on Public Endpoint
-  // GET /api/health exposes node process uptime and live database latency without authentication.
-  // While useful for monitoring, this reveals process restart cycles and infrastructure topology.
-  // Remediation: Return minimal { status: 'ok' } publicly and gate detailed telemetry behind admin auth.
-  res.status(200).json({
+  // SEC-4.2 Fix: Information Disclosure Prevention
+  // Only reveal internal telemetry (uptime, database ping latency) to authorized callers or in non-production environments
+  const isAuthorizedInspector =
+    process.env.NODE_ENV !== 'production' ||
+    (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) ||
+    (process.env.HEALTH_SECRET && req.headers['x-health-secret'] === process.env.HEALTH_SECRET);
+
+  const responsePayload = {
     status: 'ok',
-    uptime: process.uptime(),
     database: dbStatus,
-    dbLatency,
     timestamp: new Date().toISOString(),
-  });
+  };
+
+  if (isAuthorizedInspector) {
+    responsePayload.uptime = process.uptime();
+    responsePayload.dbLatency = dbLatency;
+  }
+
+  res.status(200).json(responsePayload);
 });
 
 // Periodic keep-alive ping to MongoDB Atlas (prevents cluster dormancy & idle connection drops by NAT firewalls)

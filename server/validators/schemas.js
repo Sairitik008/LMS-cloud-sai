@@ -30,6 +30,17 @@ const safeMediaUrlSchema = z
   )
   .optional();
 
+// Safe Social URL validation: enforces HTTP/HTTPS or empty string, strictly prohibiting javascript: and data: URIs
+const safeSocialUrlSchema = z
+  .string()
+  .trim()
+  .max(255, 'Social profile URL cannot exceed 255 characters')
+  .refine(
+    (val) => !val || /^https?:\/\//i.test(val),
+    'Must be a valid HTTP/HTTPS URL (javascript: and data: URIs are prohibited)'
+  )
+  .optional();
+
 // Route parameter ID schema
 const paramIdSchema = z
   .object({
@@ -91,17 +102,13 @@ const registerSchema = z
     hobbies: jsonOrDirect(
       z.array(z.string().trim().max(50, 'Hobby tag cannot exceed 50 characters')).max(50, 'Cannot exceed 50 hobbies')
     ).optional(),
-    // SECURITY-ISSUE(3.1): Unrestricted Protocol Schemes in User Social Links
-    // Fields accept arbitrary strings up to 200 chars without validating URL scheme.
-    // If rendered as clickable <a href={socialLinks.github}> in client components,
-    // attacker could submit 'javascript:alert(1)' causing Cross-Site Scripting (XSS).
-    // Remediation: Enforce safeMediaUrlSchema or regex /^(https?:\/\/|\/)/ on each social link.
+    // Social Links: Enforces safe HTTP/HTTPS URL schemas, blocking javascript: and data: pseudo-protocols
     socialLinks: jsonOrDirect(
       z
         .object({
-          github: z.string().max(200, 'GitHub URL cannot exceed 200 characters').optional(),
-          hackerrank: z.string().max(200, 'HackerRank URL cannot exceed 200 characters').optional(),
-          linkedin: z.string().max(200, 'LinkedIn URL cannot exceed 200 characters').optional(),
+          github: safeSocialUrlSchema,
+          hackerrank: safeSocialUrlSchema,
+          linkedin: safeSocialUrlSchema,
         })
         .strict()
     ).optional(),
@@ -145,6 +152,10 @@ const updateProfileSchema = z
         message: 'Password must be at least 6 characters',
       })
       .optional(),
+    currentPassword: z
+      .string()
+      .max(128, 'Current password cannot exceed 128 characters')
+      .optional(),
     bio: z.string().max(1000, 'Bio cannot exceed 1000 characters').optional(),
     educationalBackground: z
       .string()
@@ -177,15 +188,27 @@ const updateProfileSchema = z
     socialLinks: jsonOrDirect(
       z
         .object({
-          github: z.string().max(200).optional(),
-          hackerrank: z.string().max(200).optional(),
-          linkedin: z.string().max(200).optional(),
+          github: safeSocialUrlSchema,
+          hackerrank: safeSocialUrlSchema,
+          linkedin: safeSocialUrlSchema,
         })
         .strict()
     ).optional(),
     avatar: safeMediaUrlSchema,
   })
-  .strict();
+  .strict()
+  .refine(
+    (data) => {
+      if (data.password && data.password.trim().length > 0) {
+        return Boolean(data.currentPassword && data.currentPassword.trim().length > 0);
+      }
+      return true;
+    },
+    {
+      message: 'Current password is required to set a new password',
+      path: ['currentPassword'],
+    }
+  );
 
 // ----------------------------------------------------
 // COURSE SCHEMAS

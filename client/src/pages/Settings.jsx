@@ -15,6 +15,7 @@ const Settings = () => {
     name: '',
     email: '',
     password: '',
+    currentPassword: '',
     bio: '',
     educationalBackground: '',
     skills: '',
@@ -30,6 +31,7 @@ const Settings = () => {
         name: user.name || '',
         email: user.email || '',
         password: '',
+        currentPassword: '',
         bio: user.bio || '',
         educationalBackground: user.educationalBackground || '',
         skills: user.skills ? user.skills.join(', ') : '',
@@ -80,6 +82,9 @@ const Settings = () => {
     
     if (formData.password) {
       submitData.append('password', formData.password);
+      if (formData.currentPassword) {
+        submitData.append('currentPassword', formData.currentPassword);
+      }
     }
     
     if (avatarFile) {
@@ -309,27 +314,46 @@ const Settings = () => {
               </div>
 
               {/* Security Credentials */}
-              <div className="space-y-3 border-t border-white/[0.06] pt-6">
+              <div className="space-y-4 border-t border-white/[0.06] pt-6">
                 <div className="flex items-center justify-between">
                   <h3 className="font-extrabold text-sm text-white flex items-center gap-2">
                     <FaShieldAlt className="text-amber-400" /> Security & Authentication
                   </h3>
                   <span className="text-[10px] text-slate-500 font-mono">
-                    Encrypted with Argon2/Bcrypt
+                    Encrypted with Bcrypt (Salt factor: 10)
                   </span>
                 </div>
-                <div className="max-w-md space-y-1.5">
-                  <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                    <FaLock className="text-amber-400" /> Update Password (Optional)
-                  </label>
-                  <input 
-                    type="password" 
-                    name="password"
-                    className="input-field"
-                    placeholder="Leave blank to keep existing password"
-                    value={formData.password}
-                    onChange={handleChange}
-                  />
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                      <FaLock className="text-amber-400" /> Current Password
+                    </label>
+                    <input 
+                      type="password" 
+                      name="currentPassword"
+                      className="input-field"
+                      placeholder={formData.password ? "Required to change password" : "Enter current password"}
+                      value={formData.currentPassword}
+                      onChange={handleChange}
+                      required={Boolean(formData.password)}
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                      <FaLock className="text-sky-400" /> New Password (Optional)
+                    </label>
+                    <input 
+                      type="password" 
+                      name="password"
+                      className="input-field"
+                      placeholder="Leave blank to keep existing password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      minLength={6}
+                    />
+                  </div>
                 </div>
               </div>
 

@@ -58,6 +58,10 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    passwordChangedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -68,15 +72,29 @@ const userSchema = new mongoose.Schema(
 // Core accounts (admins & benchmark seed accounts) have expiresAt: null and are NEVER deleted by MongoDB
 userSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-// Encrypt password using bcrypt
+// Encrypt password using bcrypt and record password update timestamp
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) {
     return;
   }
 
+  // Record password change timestamp if user is updating an existing password (not initial registration)
+  if (!this.isNew) {
+    this.passwordChangedAt = new Date(Date.now() - 1000); // 1s offset ensures tokens issued before this are invalidated
+  }
+
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });
+
+// Check if password was changed after a JWT token was issued (Token Revocation Guard)
+userSchema.methods.changedPasswordAfter = function (JWTTimestamp) {
+  if (this.passwordChangedAt) {
+    const changedTimestamp = parseInt(this.passwordChangedAt.getTime() / 1000, 10);
+    return JWTTimestamp < changedTimestamp;
+  }
+  return false;
+};
 
 // Match user entered password to hashed password in database
 userSchema.methods.matchPassword = async function (enteredPassword) {
