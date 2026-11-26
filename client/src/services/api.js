@@ -14,6 +14,10 @@ const api = axios.create({
 // Add a request interceptor to add the auth token & manage headers
 api.interceptors.request.use(
   (config) => {
+    // SECURITY-ISSUE(1.3): Plaintext JWT Token Storage in LocalStorage
+    // Tokens stored in localStorage are accessible by any JavaScript running in the origin,
+    // making them susceptible to exfiltration if a Cross-Site Scripting (XSS) vulnerability occurs.
+    // Remediation: Use Secure, HttpOnly, SameSite cookies or memory-stored access tokens with refresh rotation.
     const userInfo = JSON.parse(localStorage.getItem('userInfo'));
     if (userInfo && userInfo.token) {
       config.headers.Authorization = `Bearer ${userInfo.token}`;

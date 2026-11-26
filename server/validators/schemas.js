@@ -91,6 +91,11 @@ const registerSchema = z
     hobbies: jsonOrDirect(
       z.array(z.string().trim().max(50, 'Hobby tag cannot exceed 50 characters')).max(50, 'Cannot exceed 50 hobbies')
     ).optional(),
+    // SECURITY-ISSUE(3.1): Unrestricted Protocol Schemes in User Social Links
+    // Fields accept arbitrary strings up to 200 chars without validating URL scheme.
+    // If rendered as clickable <a href={socialLinks.github}> in client components,
+    // attacker could submit 'javascript:alert(1)' causing Cross-Site Scripting (XSS).
+    // Remediation: Enforce safeMediaUrlSchema or regex /^(https?:\/\/|\/)/ on each social link.
     socialLinks: jsonOrDirect(
       z
         .object({

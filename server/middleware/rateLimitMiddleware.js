@@ -36,6 +36,12 @@ const getRateLimitConfig = () => {
  * Tracks failed authentication attempts per IP and per Account Identifier (e.g. Email).
  * Instead of hard-locking accounts (which enables Denial of Service attacks against legitimate users),
  * consecutive failures incur an exponentially escalating delay penalty.
+ * 
+ * SECURITY-ISSUE(4.3): In-Memory Rate Limiting & Backoff State
+ * Tracking failed attempts in an in-memory Map() means rate limits are isolated per process/dyno.
+ * When horizontally scaled or running in a cluster, an attacker's requests can round-robin across
+ * instances, multiplying their allowed attempt budget.
+ * Remediation: Implement a distributed store (e.g., Redis or MongoDB-backed rate store) for multi-replica scaling.
  */
 class ExponentialBackoffTracker {
   constructor() {

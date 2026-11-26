@@ -22,6 +22,10 @@ const getTests = asyncHandler(async (req, res) => {
     : {};
 
   const count = await MockTest.countDocuments({ ...keyword, ...category });
+  // SECURITY-ISSUE(2.1a): Explanation Leakage in List Endpoint
+  // While correctAnswer is masked, questions.explanation is not excluded. Explanations containing
+  // answers or hints can be extracted by students via browser DevTools.
+  // Remediation: Project '-questions.correctAnswer -questions.explanation'
   const tests = await MockTest.find({ ...keyword, ...category })
     .select('-questions.correctAnswer') // Hide correct answers for list
     .limit(pageSize)
@@ -52,6 +56,11 @@ const getTestById = asyncHandler(async (req, res) => {
 
   const query = MockTest.findById(req.params.id);
   if (!isAdmin) {
+    // SECURITY-ISSUE(2.1b): Explanation Leakage in Single Test Endpoint
+    // When students fetch an active test, questions.explanation is transmitted in the response payload.
+    // If an instructor writes the solution or rationale in the explanation field, students can inspect
+    // the network payload before submitting answers.
+    // Remediation: query.select('-questions.correctAnswer -questions.explanation');
     query.select('-questions.correctAnswer');
   }
 

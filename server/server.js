@@ -65,6 +65,11 @@ app.use(cors({
       return callback(null, true);
     }
 
+    // SECURITY-ISSUE(4.1): Overly Permissive CORS Subdomain Regex on *.vercel.app
+    // The second regex /^https:\/\/lms-cloud-sai(-[a-z0-9-]+)?\.vercel\.app$/ matches any arbitrary
+    // Vercel deployment starting with 'lms-cloud-sai-', allowing external attackers to register an app
+    // on Vercel and make authenticated credentialed CORS requests to this backend.
+    // Remediation: Remove the loose wildcard regex and restrict strictly to exact project origins or scoped team prefixes.
     // Allow scoped project Vercel deployments & branch previews (e.g. lms-cloud-sai-git-main-sairitik008s-projects.vercel.app)
     if (
       /^https:\/\/(lms-cloud-sai|lms-frontend)(-[a-z0-9-]+)?-sairitik008s-projects\.vercel\.app$/i.test(cleanOrigin) ||
@@ -111,6 +116,10 @@ app.get('/api/health', async (req, res) => {
     dbStatus = 'unavailable';
   }
 
+  // SECURITY-ISSUE(4.2): Sensitive Infrastructure Telemetry Exposure on Public Endpoint
+  // GET /api/health exposes node process uptime and live database latency without authentication.
+  // While useful for monitoring, this reveals process restart cycles and infrastructure topology.
+  // Remediation: Return minimal { status: 'ok' } publicly and gate detailed telemetry behind admin auth.
   res.status(200).json({
     status: 'ok',
     uptime: process.uptime(),
