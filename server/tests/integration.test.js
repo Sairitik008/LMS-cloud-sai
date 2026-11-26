@@ -215,6 +215,26 @@ describe('Integration Tests: LMS End-to-End API Pipeline', () => {
     assert.ok(res.data.total >= 1, 'Total count should be provided in response');
   });
 
+  test('8b. GET /api/courses/:id returns single course details', async () => {
+    const res = await request(`/api/courses/${createdCourseId}`);
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.data._id, createdCourseId);
+    assert.strictEqual(res.data.title, 'Full Stack Integration Course');
+    assert.strictEqual(res.data.modules.length, 2);
+  });
+
+  test('8c. PUT /api/courses/:id updates course metadata', async () => {
+    const res = await request(`/api/courses/${createdCourseId}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: {
+        description: 'Updated comprehensive architecture masterclass for production engineers',
+      },
+    });
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.data.description, 'Updated comprehensive architecture masterclass for production engineers');
+  });
+
   test('9. POST /api/mocktests creates assessment with question bank', async () => {
     const res = await request('/api/mocktests', {
       method: 'POST',
@@ -318,6 +338,17 @@ describe('Integration Tests: LMS End-to-End API Pipeline', () => {
     assert.strictEqual(studentEntry.avgScore, 75, 'Average of 100% and 50% should be 75%');
   });
 
+  test('14b. GET /api/results/me returns student personal test history', async () => {
+    const res = await request('/api/results/me', {
+      headers: { Authorization: `Bearer ${studentToken}` },
+    });
+    assert.strictEqual(res.status, 200);
+    assert.ok(Array.isArray(res.data));
+    assert.strictEqual(res.data.length, 2, 'Student should have 2 test submissions recorded');
+    assert.ok(res.data.some(r => r.score === 100));
+    assert.ok(res.data.some(r => r.score === 50));
+  });
+
   test('15. POST /api/announcements creates platform announcement & GET retrieves it', async () => {
     const postRes = await request('/api/announcements', {
       method: 'POST',
@@ -335,6 +366,17 @@ describe('Integration Tests: LMS End-to-End API Pipeline', () => {
     assert.strictEqual(getRes.status, 200);
     const found = getRes.data.find((a) => a._id === createdAnnouncementId);
     assert.ok(found, 'Created announcement must be retrieved');
+  });
+
+  test('15b. GET /api/admin/stats returns platform KPI metrics', async () => {
+    const res = await request('/api/admin/stats', {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.strictEqual(res.status, 200);
+    assert.ok(typeof res.data.students === 'number');
+    assert.ok(typeof res.data.courses === 'number');
+    assert.ok(typeof res.data.testResults === 'number');
+    assert.ok(typeof res.data.announcements === 'number');
   });
 
   test('16. Admin student deletion: DELETE /api/auth/students/:id removes student account', async () => {
@@ -358,5 +400,17 @@ describe('Integration Tests: LMS End-to-End API Pipeline', () => {
     const res = await request('/api/courses/not-a-valid-object-id');
     assert.strictEqual(res.status, 404);
     assert.strictEqual(res.data.message, 'Resource not found');
+  });
+
+  test('18. DELETE /api/courses/:id removes the course from catalog', async () => {
+    const delRes = await request(`/api/courses/${createdCourseId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.strictEqual(delRes.status, 200);
+    assert.strictEqual(delRes.data.message, 'Course removed');
+
+    const getRes = await request(`/api/courses/${createdCourseId}`);
+    assert.strictEqual(getRes.status, 404);
   });
 });

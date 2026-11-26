@@ -96,4 +96,64 @@ describe('Unit Tests: Core Back-End Logic', () => {
     assert.strictEqual(mockReq.query['filter.injection'], undefined, 'Dot-delimited operator paths must be stripped');
     assert.strictEqual(mockReq.query.search, 'valid', 'Legitimate query param must be preserved');
   });
+
+  test('escapeRegex escapes metacharacters and handles non-string inputs safely', () => {
+    const escapeRegex = require('../utils/escapeRegex');
+
+    assert.strictEqual(escapeRegex(''), '');
+    assert.strictEqual(escapeRegex(null), '');
+    assert.strictEqual(escapeRegex(undefined), '');
+    assert.strictEqual(escapeRegex(12345), '');
+
+    const dangerous = 'user.*+?^${}()|[]\\#input';
+    const escaped = escapeRegex(dangerous);
+    assert.strictEqual(escaped.includes('.*'), false, 'Metacharacters must be escaped');
+    assert.strictEqual(new RegExp(escaped).test(dangerous), true, 'Escaped pattern matches exact literal string');
+  });
+
+  test('admin middleware grants access for admin role and blocks student role with 403', () => {
+    const { admin } = require('../middleware/authMiddleware');
+
+    // Admin user test
+    const adminReq = { user: { name: 'Admin User', role: 'admin' } };
+    let adminNextCalled = false;
+    admin(adminReq, {}, () => { adminNextCalled = true; });
+    assert.strictEqual(adminNextCalled, true, 'admin() must call next() for role: admin');
+
+    // Student user test
+    const studentReq = { user: { name: 'Student User', role: 'student' } };
+    const mockRes = {
+      statusCode: null,
+      status(code) { this.statusCode = code; return this; }
+    };
+    assert.throws(() => {
+      admin(studentReq, mockRes, () => {});
+    }, /Not authorized as an admin/);
+    assert.strictEqual(mockRes.statusCode, 403, 'Must set HTTP status 403 for non-admin');
+  });
+
+  test('Result model defines compound indexes and 30-day TTL index', () => {
+    const Result = require('../models/Result');
+    const indexes = Result.schema.indexes();
+
+    // Check student compound index
+    const hasStudentIndex = indexes.some(([idx]) => idx.student === 1 && idx.createdAt === -1);
+    assert.ok(hasStudentIndex, 'Result schema must define index { student: 1, createdAt: -1 }');
+
+    // Check mockTest compound index
+    const hasMockTestIndex = indexes.some(([idx]) => idx.mockTest === 1 && idx.score === -1);
+    assert.ok(hasMockTestIndex, 'Result schema must define index { mockTest: 1, score: -1 }');
+
+    // Check TTL index
+    const ttlIndex = indexes.find(([idx, opt]) => idx.createdAt === 1 && opt && typeof opt.expireAfterSeconds === 'number');
+    assert.ok(ttlIndex, 'Result schema must define TTL index on createdAt');
+    assert.strictEqual(ttlIndex[1].expireAfterSeconds, 30 * 24 * 60 * 60, 'TTL must equal 30 days in seconds');
+  });
+
+  test('Announcement model defines reverse chronological index on createdAt', () => {
+    const Announcement = require('../models/Announcement');
+    const indexes = Announcement.schema.indexes();
+    const hasCreatedIndex = indexes.some(([idx]) => idx.createdAt === -1);
+    assert.ok(hasCreatedIndex, 'Announcement schema must define index { createdAt: -1 }');
+  });
 });

@@ -29,6 +29,10 @@ jobs:
         working-directory: client
         run: npm run lint
 
+      - name: Run Client Unit Tests
+        working-directory: client
+        run: npm test
+
       - name: Build Production Client Bundle
         working-directory: client
         env:
