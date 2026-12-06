@@ -13,14 +13,12 @@ Authorization: Bearer <JWT_TOKEN>
 ### 1.1 Health Check
 - **Route:** `GET /api/health`
 - **Access:** Public (Unthrottled by rate limiter)
-- **Description:** Verifies backend responsiveness, server uptime, and performs live ping to MongoDB Atlas cluster.
-- **Response (200 OK):**
+- **Description:** Verifies backend responsiveness and performs a live ping to the MongoDB Atlas cluster. Public callers receive `{ status, database, timestamp }`; `uptime` and `dbLatency` are included only for authenticated callers, `x-health-secret` monitors, or non-production environments.
+- **Response (200 OK — Public Production):**
   ```json
   {
     "status": "ok",
-    "uptime": 1983.10,
     "database": "connected",
-    "dbLatency": "233ms",
     "timestamp": "2026-10-28T19:49:39.128Z"
   }
   ```
@@ -102,7 +100,7 @@ Authorization: Bearer <JWT_TOKEN>
 - **Route:** `PUT /api/auth/me`
 - **Access:** Private (`protect`)
 - **Content-Type:** `multipart/form-data` (or `application/json` if no avatar file)
-- **Form Fields:** `name`, `email`, `password` (optional), `bio`, `educationalBackground`, `skills`, `hobbies`, `socialLinks`, `avatar` (file).
+- **Form Fields:** `name`, `email`, `password` (optional; requires `currentPassword` when provided), `currentPassword` (required when updating `password`), `bio`, `educationalBackground`, `skills`, `hobbies`, `socialLinks` (HTTP/HTTPS URLs only), `avatar` (file).
 - **Response (200 OK):** Updated user profile payload with refreshed token.
 
 ### 2.5 Get All Registered Students (Admin Only)
@@ -270,7 +268,7 @@ Authorization: Bearer <JWT_TOKEN>
 ### 6.1 Get All Mock Tests
 - **Route:** `GET /api/mocktests`
 - **Access:** Public
-- **Security Note:** Omits `questions.correctAnswer` from payload to prevent client-side answer exposure.
+- **Security Note:** Omits both `questions.correctAnswer` and `questions.explanation` from payload for non-admin callers to prevent client-side answer exposure.
 - **Response (200 OK):**
   ```json
   {
@@ -296,8 +294,8 @@ Authorization: Bearer <JWT_TOKEN>
 
 ### 6.2 Get Mock Test by ID
 - **Route:** `GET /api/mocktests/:id`
-- **Access:** Public
-- **Response (200 OK):** Complete test details with all question objects.
+- **Access:** Public (Masks `questions.correctAnswer` and `questions.explanation` unless authenticated as `admin`)
+- **Response (200 OK):** Test details with question statements and options (answer keys and explanations are withheld from non-admin callers).
 
 ### 6.3 Create Mock Test
 - **Route:** `POST /api/mocktests`
@@ -336,7 +334,7 @@ Authorization: Bearer <JWT_TOKEN>
 
 ### 7.1 Submit Mock Test Result
 - **Route:** `POST /api/results`
-- **Access:** Private (`protect`)
+- **Access:** Private (`protect`) — Rate-limited to 30 submissions per 15 minutes (`assessmentSubmissionLimiter`); deduplicates `questionIndex` server-side and clamps score to `0–100`.
 - **Request Body:**
   ```json
   {
