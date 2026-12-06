@@ -56,15 +56,25 @@ Thank you for your interest in contributing to **LMS Cloud Sai**! This guide cov
 Before opening or merging a PR, verify all checks pass locally:
 
 ```bash
-# 1. Backend unit & integration tests
-cd server && npm test
+# 1. Backend unit & integration tests (run from the repository root)
+npm test
 
-# 2. Frontend lint & unit tests
-cd client && npm run lint && npm test
+# 2. Frontend lint
+npm --prefix client run lint
 
-# 3. Frontend production build
-cd client && npm run build
+# 3. Frontend unit tests
+npm --prefix client test
+
+# 4. Frontend production build
+npm --prefix client run build
 ```
+
+The backend tests use Node's built-in test runner and require a test MongoDB
+instance (`MONGO_URI_TEST`, or the local default `mongodb://127.0.0.1:27017/lms_test`)
+for integration coverage. Utility and schema-validation unit tests are
+database-independent. Keep those focused tests alongside the helper they cover
+in `server/tests/` or `client/src/tests/`. Follow the repository's `.editorconfig`
+for indentation, line endings, and trailing whitespace.
 
 ---
 
