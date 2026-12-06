@@ -42,8 +42,9 @@ We take the security of **LMS Cloud Sai** seriously. If you discover a security 
 
 ## Response Timeline
 
-- **Acknowledgment:** Within 48 hours of receipt
-- **Triage & Assessment:** Within 5 business days
-- **Fix & Disclosure:** Coordinated fix on `develop` / `main` followed by advisory publication
+Response timing depends on severity, investigation complexity, and maintainer
+availability. We aim to acknowledge reports and provide updates as soon as
+practical. Remediation and disclosure timelines will be coordinated privately
+with the reporter; no fixed response or fix deadline is guaranteed.
 
 For a record of completed security audits and remediations, see [docs/security-audit.md](docs/security-audit.md).
