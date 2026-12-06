@@ -30,14 +30,15 @@ The frontend client for **LMS Cloud Sai** is a Single-Page Application (SPA) bui
 
 | Tool | Version | Purpose |
 | :--- | :--- | :--- |
-| **React** | `^19.2.0` | Core UI library & hooks |
-| **Vite** | `^8.3.5` | Next-gen lightning-fast bundler & dev server |
+| **React** | `^19.2.4` | Core UI library & hooks |
+| **Vite** | `^8.0.4` | Next-gen lightning-fast bundler & dev server |
 | **Tailwind CSS** | `^4.2.2` | CSS-first utility classes with `@theme` directives |
-| **Framer Motion** | `^12.43.0` | Declarative page and component animations |
-| **React Router** | `^7.13.0` | Client-side routing with protected layout guards |
-| **Axios** | `^1.13.5` | HTTP client with automatic Bearer token interceptor |
-| **DOMPurify** | `^3.3.1` | XSS sanitization for rendered course/tutorial HTML |
-| **React Icons** | `^5.5.0` | Accessible FontAwesome icon set |
+| **Framer Motion** | `^12.38.0` | Declarative page and component animations |
+| **React Router** | `^7.14.0` | Client-side routing with protected layout guards |
+| **Axios** | `^1.14.0` | HTTP client with automatic Bearer token interceptor |
+| **DOMPurify** | `^3.4.17` | XSS sanitization for rendered course/tutorial HTML |
+| **React Icons** | `^5.6.0` | Accessible FontAwesome icon set |
+| **Vitest** | `^5.1.2` | Fast unit test runner (`npm test`) |
 
 ---
 
@@ -52,6 +53,9 @@ npm run dev
 
 # Run ESLint validation
 npm run lint
+
+# Run Vitest unit tests
+npm test
 
 # Build production bundle to dist/
 npm run build
