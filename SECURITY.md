@@ -6,9 +6,12 @@ Security updates and patches are actively maintained on the following branches o
 
 | Branch / Release | Supported | Notes |
 | :--- | :---: | :--- |
-| `main` (Production v1.2.x) | ✅ | Live production release (Vercel + Render) |
-| `develop` (Integration) | ✅ | Pre-release non-runtime & test integration branch |
-| Legacy `< v1.0` | ❌ | No longer maintained |
+| `main` | ✅ | Current production branch deployed to Vercel and Render |
+| `develop` | ✅ | Integration branch; changes are not live production releases |
+| Older branches and commits | ❌ | Not maintained; security fixes are not guaranteed |
+
+This project does not currently identify supported releases by version tag, so
+support status is based on the maintained branches above.
 
 ---
 
