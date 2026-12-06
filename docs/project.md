@@ -208,3 +208,9 @@ To test profile update and avatar multipart flows:
 ```bash
 node test-profile-update.js
 ```
+
+---
+
+## 7. Licensing
+
+This project is governed by a **Proprietary Software License** (see [LICENSE](../LICENSE)). All `package.json` manifests declare `"license": "UNLICENSED"` (npm's standard identifier for non-open-source, proprietary packages).
