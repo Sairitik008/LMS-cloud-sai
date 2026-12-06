@@ -1,5 +1,6 @@
 ## Summary
 <!-- Briefly describe what this PR changes and why -->
+**Deployment impact:** None / Describe any expected deployment impact.
 
 ## Files Touched
 - 
