@@ -28,6 +28,9 @@ erDiagram
         array skills
         array hobbies
         object socialLinks
+        boolean isPermanent
+        date expiresAt "TTL: 30d guest"
+        date passwordChangedAt
         date createdAt
         date updatedAt
     }
@@ -114,17 +117,21 @@ erDiagram
 * **Primary Key:** `_id` (ObjectId)
 * **Indexes:**
   * `email` (Unique, Sparse)
+  * `{ expiresAt: 1 }` with `{ expireAfterSeconds: 0 }` (Auto-evicts expired temporary guest student accounts; `null` for permanent accounts)
 * **Fields:**
   * `name` (String, Required, Trimmed)
   * `email` (String, Required, Lowercase, Validated via RFC 5322 regex)
-  * `password` (String, Required, Bcrypt hashed, Select: false by default)
+  * `password` (String, Required, Bcrypt hashed)
   * `role` (String, Enum: `['admin', 'student']`, Default: `'student'`)
   * `avatar` (String, Cloudinary CDN URL)
-  * `bio` (String, Max 500 characters)
+  * `bio` (String, Max 1000 characters)
   * `educationalBackground` (String)
   * `skills` ([String])
   * `hobbies` ([String])
   * `socialLinks` (Object: `{ github: String, hackerrank: String, linkedin: String }`)
+  * `isPermanent` (Boolean, Default: `false`)
+  * `expiresAt` (Date, Default: `null`)
+  * `passwordChangedAt` (Date, Default: `null` — invalidates older JWTs on password change)
   * `timestamps` (`createdAt`, `updatedAt`)
 
 ### 2.2 Course Model (`courses`)
