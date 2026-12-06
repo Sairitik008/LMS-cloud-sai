@@ -3,7 +3,7 @@
 [![CI Status](https://github.com/Sairitik008/LMS-cloud-sai/actions/workflows/ci.yml/badge.svg)](https://github.com/Sairitik008/LMS-cloud-sai/actions)
 [![Frontend Status](https://img.shields.io/badge/Vercel-Live%20(200%20OK)-000000?logo=vercel)](https://lms-cloud-sai.vercel.app)
 [![Backend Status](https://img.shields.io/badge/Render-Active%20(Connected)-46E3B7?logo=render)](https://lms-cloud-sai.onrender.com/api/health)
-[![Test Suite](https://img.shields.io/badge/Tests-106%20Passed-brightgreen)](https://github.com/Sairitik008/LMS-cloud-sai/actions/workflows/ci.yml)
+[![Test Suite](https://img.shields.io/badge/Tests-Run%20in%20CI-brightgreen)](https://github.com/Sairitik008/LMS-cloud-sai/actions/workflows/ci.yml)
 [![Node Version](https://img.shields.io/badge/Node-v20%2B-339933?logo=node.js)](https://nodejs.org/)
 
 **LMS Cloud Sai** is a production-grade, full-stack **Campus Placement & Engineering Learning Management System** built with **React 19**, **Express 5**, and **MongoDB Atlas**. Designed specifically for engineering students preparing for technical interviews, coding rounds, and core computer science assessments.
@@ -80,7 +80,7 @@ lms/
 │   ├── models/              # Mongoose schemas (User, Course, MockTest, Result...)
 │   ├── routes/              # Express API routers
 │   ├── utils/               # Schemas, sanitizers, storage guards
-│   └── tests/               # 107 automated backend unit & integration tests
+│   └── tests/               # Backend unit & integration tests
 ```
 
 ## ⚙️ Getting Started Locally
@@ -108,10 +108,10 @@ npm run dev              # Starts Vite dev server at http://localhost:5173
 ### 4. Running Tests
 ```bash
 cd server
-npm test                 # Executes 96 backend unit & integration tests
+npm test                 # Executes backend unit & integration tests
 
 cd ../client
-npm run lint && npm test # Executes ESLint + 10 Vitest client unit tests
+npm run lint && npm test # Executes ESLint + client unit tests
 ```
 
 ---
