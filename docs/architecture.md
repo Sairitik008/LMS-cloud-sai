@@ -139,10 +139,11 @@ Request ➡️ [server.js] ➡️ [Middleware Pipeline] ➡️ [Router] ➡️ [
    - Mounts middleware, health endpoint (`/api/health`), and modular resource routers.
    - Registers fallback 404 and global error handler middleware.
 2. **Middleware Pipeline**:
-   - **CORS Handler**: Dynamically matches caller origins against allowed list (`localhost:5173`, `localhost:3000`, and all `*.vercel.app` domains).
+   - **CORS Handler**: Dynamically matches caller origins against `FRONTEND_URL`, `https://lms-cloud-sai.vercel.app`, and team-scoped Vercel preview deployments (`*-sairitik008s-projects.vercel.app`).
    - **Security Headers**: `helmet()` sets standard HTTP security headers (HSTS, X-Content-Type-Options, etc.).
+   - **Input Validation & Sanitization**: Strict Zod schemas (`server/validators/schemas.js`), prototype pollution checks, and custom recursive NoSQL sanitization (`sanitizeMiddleware.js`).
    - **Logging**: `morgan('dev')` in development environments.
-   - **Authentication Guard ([authMiddleware.js](file:///e:/DEVELOPMENT/projects/lms/server/middleware/authMiddleware.js))**: Validates Bearer tokens with `jwt.verify()` and populates `req.user` with user record minus password.
+   - **Authentication Guard ([authMiddleware.js](file:///e:/DEVELOPMENT/projects/lms/server/middleware/authMiddleware.js))**: Validates Bearer tokens with `jwt.verify()`, checks `changedPasswordAfter(decoded.iat)` for token revocation, and populates `req.user` minus password.
    - **Role Guard ([authMiddleware.js](file:///e:/DEVELOPMENT/projects/lms/server/middleware/authMiddleware.js))**: Restricts administrative routes to `role === 'admin'`.
 3. **Controllers Layer**:
    - Wrapped with `express-async-handler` to catch unhandled async rejections and pipe them directly into Express's error handler without repetitive `try-catch` blocks.
