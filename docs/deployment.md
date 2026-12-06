@@ -133,3 +133,15 @@ Recent pipeline execution runs (#20, #21, #22, #23, #24) passed 100% across both
    * **Output Directory**: `dist`
 3. Environment Variables:
    * `VITE_API_URL`: `https://lms-cloud-sai.onrender.com/api`
+
+---
+
+## 6. Deployment Troubleshooting
+
+| Symptom | Likely Cause | Resolution |
+| :--- | :--- | :--- |
+| **`ERESOLVE` error during `npm ci` / `npm install` in `server/`** | `multer-storage-cloudinary@4.0.0` declares `cloudinary@^1.21.0` as a peer dependency while `server/package.json` uses `cloudinary@^2.11.0` | Run `npm install --legacy-peer-deps` (already configured in `server/.npmrc` and `.github/workflows/ci.yml`). |
+| **CORS blocked on Vercel preview URL** | Preview URL does not match the scoped team regex in `server/server.js` | Add the preview origin to `FRONTEND_URL` (comma-separated) in Render environment variables, or deploy under the `sairitik008s-projects` Vercel scope. |
+| **Initial API request takes 30–45s after idle period** | Render free-tier container spun down after 15 minutes of inactivity | The frontend Axios interceptor automatically retries (`502/503/504/ECONNABORTED`) with a loading toast; `.github/workflows/keep-alive.yml` and the 9-minute self-ping reduce cold starts. |
+| **`MongoServerSelectionError` on Render** | Render egress IP not allowlisted in MongoDB Atlas Network Access | Add `0.0.0.0/0` (with strong credentials) in Atlas **Network Access** and verify `MONGO_URI` has `retryWrites=true`. |
+| **CI MongoDB service fails readiness check** | MongoDB 7.0 removed the legacy `mongo` shell | Ensure `.github/workflows/ci.yml` uses `mongosh --eval 'db.runCommand({ ping: 1 })'`. |
