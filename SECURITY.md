@@ -20,7 +20,7 @@ We take the security of **LMS Cloud Sai** seriously. If you discover a security 
 1. **GitHub Private Vulnerability Reporting (Preferred):**  
    Use the **Security → Advisories → Report a vulnerability** tab on [`Sairitik008/LMS-cloud-sai`](https://github.com/Sairitik008/LMS-cloud-sai/security/advisories).
 2. **Direct Maintainer Contact:**  
-   If private advisories are unavailable, open a minimal issue requesting a private channel without including exploit details or proof-of-concept payloads.
+   If private advisories are unavailable, contact the maintainer privately through GitHub to request a secure reporting channel. Do not open a public issue or pull request about the vulnerability, and do not send sensitive details until a private channel is established.
 
 ### What to Include
 - Affected component or endpoint (e.g., `server/controllers/...`, `client/src/...`)
