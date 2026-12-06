@@ -76,10 +76,16 @@ lms/
 ├── package.json                   # Root orchestrator (concurrently runner)
 ├── package-lock.json
 ├── README.md                      # Quickstart documentation
-├── test-gamified.js               # Registration & profile integration test
-├── test-profile-update.js         # Multipart FormData update verification test
+├── SECURITY.md                    # Vulnerability reporting policy
+├── CONTRIBUTING.md                # Contributor setup & PR workflow
+│
+├── scripts/                       # Manual local verification scripts
+│   ├── README.md                  # Script usage & environment overrides
+│   ├── test-gamified.js           # Registration & profile integration script
+│   └── test-profile-update.js     # Multipart FormData update verification script
 │
 ├── docs/                          # Comprehensive System Documentation
+│   ├── README.md                  # Documentation index & reading order
 │   ├── project.md                 # Project Overview & System Index
 │   ├── memory.md                  # Development Memory, Patterns & Gotchas
 │   ├── phases.md                  # Roadmap, Milestones & Phase Progress
@@ -87,7 +93,8 @@ lms/
 │   ├── design.md                  # Design System, Tokens, UI/UX Guidelines
 │   ├── api.md                     # RESTful API Endpoint Catalogue
 │   ├── database.md                # MongoDB Schemas, Relationships & Aggregations
-│   └── deployment.md              # Cloud Deployment & CI/CD Guide
+│   ├── deployment.md              # Cloud Deployment & CI/CD Guide
+│   └── security-audit.md          # Threat model & remediation verification
 │
 ├── client/                        # React Frontend (Vite)
 │   ├── index.html                 # HTML Entry point
@@ -142,7 +149,10 @@ lms/
     │   └── Announcement.js        # Global platform announcements
     ├── controllers/               # Business logic for all API resource routes
     ├── routes/                    # Express Router definitions
+    ├── validators/                # Strict Zod input validation schemas
+    ├── tests/                     # Automated Node test suites (unit, integration, security)
     └── utils/
+        ├── escapeRegex.js         # ReDoS-safe search query escaping
         └── generateToken.js       # JWT signing utility (30d expiry)
 ```
 
@@ -206,7 +216,7 @@ node server/smoke-test.js
 ```
 To test profile update and avatar multipart flows:
 ```bash
-node test-profile-update.js
+node scripts/test-profile-update.js
 ```
 
 ---
