@@ -14,6 +14,10 @@ Thank you for your interest in contributing to **LMS Cloud Sai**! This guide cov
 
 ## Local Setup
 
+The examples below use bash-style command chaining. In Windows PowerShell 5.1,
+run chained commands on separate lines and use `Copy-Item` to copy environment
+templates (for example, `Copy-Item .env.example .env`).
+
 1. **Clone and install server dependencies** (use `--legacy-peer-deps` for `multer-storage-cloudinary`):
    ```bash
    cd server
