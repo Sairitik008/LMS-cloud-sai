@@ -117,9 +117,9 @@ npm run lint && npm test # Executes ESLint + client unit tests
 
 ---
 
-## 👥 Verified Test Accounts
+## 👥 Local Seeded Test Accounts (Development Only)
 
-For testing, use the pre-configured accounts:
+These credentials are for local development and test databases only:
 
 | Role | Email | Password | Access Scope |
 | :--- | :--- | :--- | :--- |
@@ -130,6 +130,9 @@ To seed sample data:
 ```bash
 node server/seed-final.js
 ```
+
+Never run the seed script against a public or production database, and do not
+reuse these default passwords on any deployed instance.
 
 ---
 
