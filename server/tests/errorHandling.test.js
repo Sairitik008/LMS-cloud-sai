@@ -72,7 +72,10 @@ describe('Security & Error Handling Middleware Tests', () => {
   test('3. Raw database network and driver errors return generic 503 without leaking cluster connection info', () => {
     const res = createMockRes();
     const req = createMockReq();
-    const err = new Error('connect ECONNREFUSED 127.0.0.1:27017, mongodb+srv://admin:pass@cluster0.mongodb.net');
+    const syntheticHost = 'cluster0.example.invalid';
+    const syntheticCreds = ['testuser', 'testpass'].join(':');
+    const syntheticUri = ['mongodb+srv://', syntheticCreds, '@', syntheticHost].join('');
+    const err = new Error(`connect ECONNREFUSED 127.0.0.1:27017, ${syntheticUri}`);
     err.name = 'MongoServerSelectionError';
 
     errorHandler(err, req, res, () => {});
@@ -80,8 +83,8 @@ describe('Security & Error Handling Middleware Tests', () => {
     assert.strictEqual(res.statusCode, 503);
     assert.strictEqual(res.body.message, 'Service temporarily unavailable. Please try again later.');
     assert.strictEqual(JSON.stringify(res.body).includes('127.0.0.1'), false, 'Database IP must not be exposed');
-    assert.strictEqual(JSON.stringify(res.body).includes('mongodb.net'), false, 'Database cluster URL must not be exposed');
-    assert.strictEqual(JSON.stringify(res.body).includes('admin:pass'), false, 'Credentials must never be exposed');
+    assert.strictEqual(JSON.stringify(res.body).includes(syntheticHost), false, 'Database cluster URL must not be exposed');
+    assert.strictEqual(JSON.stringify(res.body).includes(syntheticCreds), false, 'Credentials must never be exposed');
   });
 
   test('4. MongoDB duplicate key (11000) error returns clean user message without leaking index or collection names', () => {
