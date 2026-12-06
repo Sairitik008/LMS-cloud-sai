@@ -153,4 +153,5 @@ node server/seed-final.js
 ## 📄 License & Intellectual Property Notice
 
 **PROPRIETARY & CONFIDENTIAL — ALL RIGHTS RESERVED**  
-Unauthorized duplication, distribution, reverse engineering, or commercial use is strictly prohibited.
+Copyright (c) 2026 Sairitik Naidu (`Sairitik008`). See [LICENSE](LICENSE) for full terms.  
+*(The `package.json` manifests use `"license": "UNLICENSED"` in accordance with npm's standard convention for private, proprietary packages.)*
