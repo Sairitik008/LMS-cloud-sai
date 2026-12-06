@@ -15,6 +15,7 @@ This document outlines the evolutionary phases of **LMS Cloud Sai**, detailing c
 | **Phase 5** | Production Hardening, Atlas TTL & CI/CD | **Completed** | Production v1.0.0 |
 | **Phase 6** | Humanized Student Experience & Placement Arena | **Completed** | Production v1.1.0 |
 | **Phase 7** | Brand Identity & Executive Landing Elevation | **Completed** | Production v1.2.0 |
+| **Phase 7.5** | Security Hardening, Risk Remediation & Test Expansion | **Completed** | Production v1.2.1 |
 | **Phase 8** | Real-Time Collaboration & AI Enhancements | **Planned** | Roadmap v2.0.0 |
 
 ---
@@ -100,6 +101,22 @@ This document outlines the evolutionary phases of **LMS Cloud Sai**, detailing c
 - **CI/CD & Live Deployment Verification**:
   - GitHub Actions CI Runs #20, #21, #22, #23, and #24 all passing 100%.
   - Production deployments confirmed live on Vercel (`https://lms-cloud-sai.vercel.app`) and Render (`https://lms-cloud-sai.onrender.com`).
+
+---
+
+## 8.5. Phase 7.5: Security Hardening, Risk Remediation & Test Expansion (Completed)
+- **Authentication & Session Hardening**:
+  - Enforced `currentPassword` verification on password updates (`PUT /api/auth/me`).
+  - Added `passwordChangedAt` JWT revocation guard in `authMiddleware.js`.
+  - Normalized login latency with constant-time dummy bcrypt comparison.
+- **Assessment & Data Integrity**:
+  - Masked `questions.explanation` alongside `questions.correctAnswer` for non-admin test queries.
+  - Added `assessmentSubmissionLimiter` (30 req/15m), `questionIndex` deduplication, and `0–100` score clamping.
+  - Added 14-day TTL index on `Announcement` and cascading `Result` deletion when deleting a `MockTest`.
+- **Edge Security & Automated Verification**:
+  - Added `X-Frame-Options: DENY`, `X-Content-Type-Options`, HSTS, and `Permissions-Policy` in `client/vercel.json`.
+  - Expanded automated test coverage to **112 tests** (`102` backend tests across 19 suites + `10` Vitest client tests).
+  - Formalized findings and fixes in [docs/security-audit.md](security-audit.md).
 
 ---
 
