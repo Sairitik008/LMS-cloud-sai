@@ -36,9 +36,9 @@ The core design tokens are defined in [client/src/index.css](file:///e:/DEVELOPM
 
 | Purpose | Tailwind Class / Hex | Example Usage |
 | :--- | :--- | :--- |
-| **Success / Passing** | `text-emerald-400` / `bg-emerald-500/10` | Test scores $\ge 70\%$, unit test passes, completed milestones |
-| **Warning / Notice** | `text-amber-400` / `bg-amber-500/10` | Test scores $40\% - 69\%$, algorithmic implementation pitfalls |
-| **Danger / Failing** | `text-rose-400` / `bg-rose-500/10` | Test scores $< 40\%$, delete confirmations, logout actions |
+| **Success / Passing** | `text-emerald-400` / `bg-emerald-500/10` | Test scores ≥ 70%, unit test passes, completed milestones |
+| **Warning / Notice** | `text-amber-400` / `bg-amber-500/10` | Test scores 40%–69%, algorithmic implementation pitfalls |
+| **Danger / Failing** | `text-rose-400` / `bg-rose-500/10` | Test scores < 40%, delete confirmations, logout actions |
 | **Engineering Blue** | `text-blue-400` / `bg-blue-600` | Primary action buttons, active navigation tabs, language switchers |
 
 ---
@@ -106,6 +106,7 @@ The brand mark in [client/src/components/common/Logo.jsx](file:///e:/DEVELOPMENT
 - **Tutorials ([Tutorials.jsx](file:///e:/DEVELOPMENT/projects/lms/client/src/pages/student/Tutorials.jsx))**: Video streaming player with active learning notes companion.
 - **Mock Tests ([MockTest.jsx](file:///e:/DEVELOPMENT/projects/lms/client/src/pages/student/MockTest.jsx))**: Fullscreen assessment arena, color-coded countdown timer, and automated submit guard.
 - **Leaderboard ([Leaderboard.jsx](file:///e:/DEVELOPMENT/projects/lms/client/src/pages/student/Leaderboard.jsx))**: Podium rankings (Gold, Silver, Bronze) updated via real-time MongoDB aggregation.
+- **Account Settings ([Settings.jsx](file:///e:/DEVELOPMENT/projects/lms/client/src/pages/Settings.jsx))**: Profile editor, live avatar preview, skill tags, coding handles, and password update with mandatory `currentPassword` verification.
 
 ---
 
