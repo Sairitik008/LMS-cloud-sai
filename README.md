@@ -80,26 +80,8 @@ lms/
 │   ├── models/              # Mongoose schemas (User, Course, MockTest, Result...)
 │   ├── routes/              # Express API routers
 │   ├── utils/               # Schemas, sanitizers, storage guards
-│   └── tests/               # 96 automated backend unit & integration tests
-└── docs/                    # Technical architecture & engineering records
+│   └── tests/               # 107 automated backend unit & integration tests
 ```
-
----
-
-## 📚 Complete Project Documentation
-
-Detailed architectural specifications, API references, and operating guides are maintained in the [`docs/`](file:///e:/DEVELOPMENT/projects/lms/docs/) directory:
-
-| Document | Description |
-| :--- | :--- |
-| **[docs/architecture.md](file:///e:/DEVELOPMENT/projects/lms/docs/architecture.md)** | High-level system architecture, client-server tier diagrams, and data flows. |
-| **[docs/api.md](file:///e:/DEVELOPMENT/projects/lms/docs/api.md)** | Complete REST API endpoint reference, authentication schemas, and payloads. |
-| **[docs/database.md](file:///e:/DEVELOPMENT/projects/lms/docs/database.md)** | Entity-Relationship (ER) diagram, Mongoose schemas, and Atlas TTL auto-eviction. |
-| **[docs/deployment.md](file:///e:/DEVELOPMENT/projects/lms/docs/deployment.md)** | Cloud deployment on Render, Vercel, Atlas, and GitHub Actions CI pipeline. |
-| **[docs/memory.md](file:///e:/DEVELOPMENT/projects/lms/docs/memory.md)** | Architectural Decision Records (ADRs 001–007), quirks, and test credentials. |
-| **[docs/phases.md](file:///e:/DEVELOPMENT/projects/lms/docs/phases.md)** | Milestone roadmap, completed evolutionary phases, and future plans. |
-
----
 
 ## ⚙️ Getting Started Locally
 
