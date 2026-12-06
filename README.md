@@ -79,7 +79,8 @@ lms/
 │   ├── middleware/          # Auth, RBAC, Validation, Rate Limiters
 │   ├── models/              # Mongoose schemas (User, Course, MockTest, Result...)
 │   ├── routes/              # Express API routers
-│   ├── utils/               # Schemas, sanitizers, storage guards
+│   ├── utils/               # Reusable search and token helpers
+│   ├── validators/          # Zod request validation schemas
 │   └── tests/               # Backend unit & integration tests
 ```
 
